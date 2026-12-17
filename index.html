@@ -1,0 +1,3027 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#F4F4F5" />
+  <title>Отклик · Интерактивное демо локального ассистента поиска работы</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Onest:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-shell: #F4F4F5;
+      --bg-sheet: #FFFFFF;
+      --bg-subtle: #FAFAFA;
+      --bg-muted: #F4F4F5;
+      --bg-hover: #F4F4F5;
+
+      --border: #E4E4E7;
+      --border-strong: #D4D4D8;
+
+      --ink: #18181B;
+      --ink-secondary: #52525B;
+      --ink-muted: #52525B;
+      --ink-soft: #71717A;
+
+      --ctrl-bg: #18181B;
+      --ctrl-bg-hover: #27272A;
+      --ctrl-ink: #FFFFFF;
+
+      --teal: #0F766E;
+      --teal-dark: #115E59;
+      --teal-soft: #F0FDFA;
+      --teal-border: #99F6E4;
+
+      --emerald: #047857;
+      --emerald-soft: #ECFDF5;
+      --emerald-border: #A7F3D0;
+
+      --amber: #B45309;
+      --amber-dark: #92400E;
+      --amber-soft: #FFFBEB;
+      --amber-border: #FDE68A;
+
+      --crimson: #BE123C;
+      --crimson-soft: #FFF1F2;
+      --crimson-border: #FECDD3;
+
+      --slate: #475569;
+      --slate-soft: #F8FAFC;
+      --slate-border: #E2E8F0;
+
+      --radius-sheet: 16px;
+      --radius-card: 12px;
+      --radius-ctrl: 8px;
+      --radius-pill: 999px;
+
+      --font-sans: "Onest", "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", "Cascadia Mono", Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      color-scheme: light;
+      scroll-behavior: smooth;
+    }
+
+    @media (pointer: fine) {
+      html {
+        overscroll-behavior: none;
+      }
+    }
+
+    body {
+      margin: 0;
+      background-color: var(--bg-shell);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      -webkit-tap-highlight-color: rgba(24, 24, 27, 0.08);
+      overflow-x: clip;
+    }
+
+    ::selection {
+      background-color: rgba(15, 118, 110, 0.16);
+      color: var(--ink);
+    }
+
+    /* Тонкая стилизация скроллбаров в палитре рамы */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background-color: #D4D4D8;
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background-color: #A1A1AA;
+    }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      z-index: 100;
+      background-color: var(--ctrl-bg);
+      color: var(--ctrl-ink);
+      padding: 8px 14px;
+      border-radius: var(--radius-ctrl);
+      font-size: 13px;
+      font-weight: 600;
+      text-decoration: none;
+    }
+    .skip-link:focus {
+      left: 12px;
+    }
+
+    button, a, input, select, textarea {
+      font-family: inherit;
+      touch-action: manipulation;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 2px;
+    }
+
+    .mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .tabular {
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    /* ================= ВНЕШНЯЯ РАМА INSET ================= */
+    .page-frame {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 100vh;
+    }
+
+    /* Баннер демо-режима */
+    .demo-banner {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 16px;
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+    }
+
+    .demo-banner-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background-color: var(--teal);
+      flex-shrink: 0;
+    }
+
+    .demo-banner-text {
+      min-width: 0;
+    }
+
+    .demo-banner strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    /* Белый рабочий лист (Inset Sheet) */
+    .inset-sheet {
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sheet);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      flex: 1;
+      min-width: 0;
+    }
+
+    /* ================= ШАПКА РАБОЧЕГО ЛИСТА ================= */
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px 22px;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      border-radius: 9px;
+      background-color: var(--ctrl-bg);
+      color: var(--ctrl-ink);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-copy {
+      min-width: 0;
+    }
+
+    .brand-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .header-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .funnel-strip {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px;
+      background-color: var(--bg-shell);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      flex-wrap: wrap;
+    }
+
+    .funnel-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 7px;
+      background-color: var(--bg-sheet);
+      border: 1px solid transparent;
+      font-size: 12px;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .funnel-stat strong {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      font-size: 13px;
+      color: var(--ink);
+    }
+
+    .funnel-stat.stat-teal strong {
+      color: var(--teal);
+    }
+
+    .funnel-stat.stat-emerald strong {
+      color: var(--emerald);
+    }
+
+    /* Кнопки */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      min-height: 36px;
+      padding: 7px 13px;
+      border-radius: var(--radius-ctrl);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.25;
+      border: 1px solid var(--border);
+      background-color: var(--bg-sheet);
+      color: var(--ink);
+      cursor: pointer;
+      text-decoration: none;
+      white-space: nowrap;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .btn:hover {
+      background-color: var(--bg-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn-primary {
+      background-color: var(--ctrl-bg);
+      border-color: var(--ctrl-bg);
+      color: var(--ctrl-ink);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--ctrl-bg-hover);
+      border-color: var(--ctrl-bg-hover);
+      color: var(--ctrl-ink);
+    }
+
+    .btn-teal {
+      background-color: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+    }
+
+    .btn-teal:hover {
+      background-color: var(--teal-dark);
+      border-color: var(--teal-dark);
+      color: #FFFFFF;
+    }
+
+    .btn-warning {
+      background-color: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber-dark);
+    }
+
+    .btn-warning:hover {
+      background-color: #FEF3C7;
+      border-color: #FCD34D;
+    }
+
+    .btn-ghost {
+      background-color: transparent;
+      border-color: transparent;
+      color: var(--ink-secondary);
+    }
+
+    .btn-ghost:hover {
+      background-color: var(--bg-hover);
+      color: var(--ink);
+    }
+
+    .btn-sm {
+      min-height: 32px;
+      padding: 5px 10px;
+      font-size: 12px;
+    }
+
+    .btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    /* ================= ПАНЕЛЬ ФИЛЬТРОВ ================= */
+    .toolbar {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      padding: 14px 22px;
+      background-color: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .toolbar-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .search-field {
+      position: relative;
+      flex: 1 1 280px;
+      min-width: 0;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--ink-soft);
+      pointer-events: none;
+      display: inline-flex;
+    }
+
+    .text-input,
+    .select-input,
+    .textarea-input {
+      width: 100%;
+      background-color: var(--bg-sheet);
+      color: var(--ink);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-ctrl);
+      font-size: 13px;
+      line-height: 1.45;
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .text-input {
+      min-height: 38px;
+      padding: 8px 12px;
+    }
+
+    .search-field .text-input {
+      padding-left: 34px;
+    }
+
+    .select-input {
+      min-height: 38px;
+      padding: 7px 32px 7px 11px;
+      cursor: pointer;
+    }
+
+    .textarea-input {
+      padding: 11px 13px;
+      resize: vertical;
+    }
+
+    .text-input::placeholder,
+    .textarea-input::placeholder {
+      color: var(--ink-soft);
+    }
+
+    .text-input:hover,
+    .select-input:hover,
+    .textarea-input:hover {
+      border-color: var(--border-strong);
+    }
+
+    .text-input:focus-visible,
+    .select-input:focus-visible,
+    .textarea-input:focus-visible {
+      outline: 2px solid var(--ink);
+      outline-offset: 1px;
+      border-color: var(--ink);
+    }
+
+    .fit-control {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 38px;
+      padding: 6px 12px;
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-ctrl);
+      flex: 0 1 auto;
+      min-width: 0;
+    }
+
+    .fit-control label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .fit-range {
+      width: 116px;
+      accent-color: var(--ctrl-bg);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    .fit-value {
+      min-width: 44px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .sort-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 0 0 auto;
+    }
+
+    .sort-wrap label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .sort-wrap .select-input {
+      width: auto;
+      min-width: 184px;
+    }
+
+    /* Вкладки статусов воронки */
+    .toolbar-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .status-tabs {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      min-height: 34px;
+      padding: 6px 12px;
+      border-radius: var(--radius-pill);
+      border: 1px solid var(--border);
+      background-color: var(--bg-sheet);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .status-tab:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+      background-color: var(--bg-hover);
+    }
+
+    .status-tab[aria-pressed="true"] {
+      background-color: var(--ctrl-bg);
+      border-color: var(--ctrl-bg);
+      color: var(--ctrl-ink);
+    }
+
+    .tab-count {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 20px;
+      height: 20px;
+      padding: 0 6px;
+      border-radius: var(--radius-pill);
+      background-color: var(--bg-shell);
+      color: var(--ink);
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .status-tab[aria-pressed="true"] .tab-count {
+      background-color: rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+    }
+
+    .filter-summary {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* ================= РАБОЧАЯ ОБЛАСТЬ (2 КОЛОНКИ) ================= */
+    .workspace {
+      display: grid;
+      grid-template-columns: 396px minmax(0, 1fr);
+      flex: 1;
+      min-height: 620px;
+    }
+
+    /* Левая колонка: список вакансий */
+    .list-pane {
+      background-color: var(--bg-subtle);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .list-pane-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 12px 16px 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+    }
+
+    .vacancy-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 4px 12px 16px;
+      overflow-y: auto;
+      max-height: 820px;
+    }
+
+    .vac-item {
+      width: 100%;
+      text-align: left;
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      padding: 13px 14px;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      color: var(--ink);
+      transition: border-color 0.15s ease, background-color 0.15s ease;
+    }
+
+    .vac-item:hover {
+      border-color: var(--border-strong);
+      background-color: #FCFCFD;
+    }
+
+    .vac-item[aria-current="true"] {
+      border-color: var(--ink);
+      background-color: var(--bg-sheet);
+      box-shadow: 0 1px 3px rgba(24, 24, 27, 0.08);
+    }
+
+    .vac-item-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .vac-item-title {
+      font-size: 14px;
+      font-weight: 600;
+      line-height: 1.35;
+      color: var(--ink);
+      min-width: 0;
+      overflow-wrap: break-word;
+    }
+
+    .vac-item-company {
+      font-size: 13px;
+      color: var(--ink-secondary);
+    }
+
+    .vac-item-meta {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+
+    .vac-item-badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    /* Бейджи */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 3px 9px;
+      border-radius: var(--radius-pill);
+      font-size: 12px;
+      font-weight: 500;
+      line-height: 1.35;
+      border: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .badge-teal {
+      background-color: var(--teal-soft);
+      border-color: var(--teal-border);
+      color: var(--teal-dark);
+    }
+
+    .badge-emerald {
+      background-color: var(--emerald-soft);
+      border-color: var(--emerald-border);
+      color: var(--emerald);
+    }
+
+    .badge-amber {
+      background-color: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber-dark);
+    }
+
+    .badge-crimson {
+      background-color: var(--crimson-soft);
+      border-color: var(--crimson-border);
+      color: var(--crimson);
+    }
+
+    .badge-ink {
+      background-color: var(--ctrl-bg);
+      border-color: var(--ctrl-bg);
+      color: var(--ctrl-ink);
+    }
+
+    .badge-score {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-weight: 600;
+      flex-shrink: 0;
+    }
+
+    /* Правая колонка: детальная карточка */
+    .detail-pane {
+      padding: 24px 28px;
+      background-color: var(--bg-sheet);
+      min-width: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .mobile-back-row {
+      display: none;
+    }
+
+    .detail-head {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+
+    .detail-title-wrap {
+      min-width: 0;
+      flex: 1 1 320px;
+    }
+
+    .detail-title {
+      margin: 0;
+      font-size: 22px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.25;
+      color: var(--ink);
+      text-wrap: balance;
+    }
+
+    .detail-sub {
+      margin-top: 6px;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px 10px;
+    }
+
+    .detail-sub strong {
+      color: var(--ink);
+      font-weight: 600;
+    }
+
+    .score-box {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .score-pill-lg {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      color: var(--ink);
+    }
+
+    .score-pill-lg.tone-teal {
+      background-color: var(--teal-soft);
+      border-color: var(--teal-border);
+      color: var(--teal-dark);
+    }
+
+    .score-pill-lg.tone-amber {
+      background-color: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber-dark);
+    }
+
+    .score-pill-lg.tone-crimson {
+      background-color: var(--crimson-soft);
+      border-color: var(--crimson-border);
+      color: var(--crimson);
+    }
+
+    .score-pill-value {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      font-size: 20px;
+      font-weight: 600;
+      line-height: 1;
+    }
+
+    .score-pill-caption {
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    /* Переключатель статуса воронки внутри карточки */
+    .status-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+    }
+
+    .status-bar-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink-secondary);
+      white-space: nowrap;
+    }
+
+    .status-segmented {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .status-seg-btn {
+      min-height: 32px;
+      padding: 5px 12px;
+      border-radius: var(--radius-ctrl);
+      border: 1px solid var(--border);
+      background-color: var(--bg-sheet);
+      color: var(--ink-secondary);
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease;
+    }
+
+    .status-seg-btn:hover {
+      color: var(--ink);
+      border-color: var(--border-strong);
+      background-color: var(--bg-hover);
+    }
+
+    .status-seg-btn[aria-pressed="true"] {
+      background-color: var(--ctrl-bg);
+      border-color: var(--ctrl-bg);
+      color: var(--ctrl-ink);
+    }
+
+    .status-seg-btn.is-sent[aria-pressed="true"] {
+      background-color: var(--teal);
+      border-color: var(--teal);
+      color: #FFFFFF;
+    }
+
+    /* Метаданные вакансии */
+    .meta-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .meta-cell {
+      padding: 11px 13px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      min-width: 0;
+    }
+
+    .meta-label {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-bottom: 3px;
+    }
+
+    .meta-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+      overflow-wrap: break-word;
+    }
+
+    /* Предупреждения правил (полная рамка, без левой полосы) */
+    .callout {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      padding: 12px 14px;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      font-size: 13px;
+    }
+
+    .callout-amber {
+      background-color: var(--amber-soft);
+      border-color: var(--amber-border);
+      color: var(--amber-dark);
+    }
+
+    .callout-crimson {
+      background-color: var(--crimson-soft);
+      border-color: var(--crimson-border);
+      color: var(--crimson);
+    }
+
+    .callout-body {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      min-width: 0;
+      flex: 1 1 240px;
+    }
+
+    .callout-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .callout-title {
+      font-weight: 600;
+      margin-bottom: 2px;
+    }
+
+    .callout-list {
+      margin: 4px 0 0;
+      padding-left: 18px;
+    }
+
+    /* Секции карточки */
+    .detail-section {
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .section-hint {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .ai-summary {
+      margin: 0;
+      font-size: 14px;
+      line-height: 1.55;
+      color: var(--ink);
+      max-width: 72ch;
+    }
+
+    .facts-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .facts-box {
+      padding: 14px 16px;
+      border-radius: var(--radius-card);
+      border: 1px solid var(--border);
+      background-color: var(--bg-subtle);
+      min-width: 0;
+    }
+
+    .facts-box.box-matched {
+      background-color: var(--teal-soft);
+      border-color: var(--teal-border);
+    }
+
+    .facts-box.box-missing {
+      background-color: var(--crimson-soft);
+      border-color: var(--crimson-border);
+    }
+
+    .facts-box-title {
+      margin: 0 0 10px;
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .box-matched .facts-box-title {
+      color: var(--teal-dark);
+    }
+
+    .box-missing .facts-box-title {
+      color: var(--crimson);
+    }
+
+    .facts-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .facts-list li {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--ink);
+    }
+
+    .fact-bullet {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .box-matched .fact-bullet {
+      color: var(--teal);
+    }
+
+    .box-missing .fact-bullet {
+      color: var(--crimson);
+    }
+
+    /* Форма резюме и письма */
+    .form-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-block {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .field-meta {
+      font-size: 12px;
+      color: var(--ink-secondary);
+    }
+
+    .letter-textarea {
+      min-height: 168px;
+      line-height: 1.55;
+    }
+
+    .letter-actions {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .letter-actions-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    /* Заметки и история */
+    .secondary-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: 14px;
+      align-items: start;
+    }
+
+    .history-box {
+      padding: 13px 15px;
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+    }
+
+    .history-title {
+      margin: 0 0 8px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .history-list {
+      margin: 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .history-list li {
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--ink-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 4px 8px;
+    }
+
+    .history-time {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    /* Сворачиваемый блок исходного текста */
+    .source-details {
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      background-color: var(--bg-subtle);
+      overflow: hidden;
+    }
+
+    .source-details summary {
+      padding: 11px 14px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink);
+      cursor: pointer;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .source-details summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .source-details summary:hover {
+      background-color: var(--bg-hover);
+    }
+
+    .source-details summary svg {
+      flex-shrink: 0;
+      transition: transform 0.16s ease;
+    }
+
+    .source-details[open] summary svg {
+      transform: rotate(180deg);
+    }
+
+    .source-details-body {
+      padding: 0 14px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .safe-pre {
+      margin: 0;
+      padding: 12px;
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-ctrl);
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      font-family: var(--font-sans);
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    /* Пустые состояния */
+    .empty-state {
+      padding: 28px 20px;
+      text-align: center;
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-card);
+      background-color: var(--bg-sheet);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .empty-state-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .empty-state-desc {
+      margin: 0;
+      font-size: 13px;
+      color: var(--ink-secondary);
+      max-width: 38ch;
+    }
+
+    /* ================= ПЛАШКА ГРАНИЦ ДЕМО И АРХИТЕКТУРЫ ================= */
+    .arch-footer {
+      padding: 18px 22px 20px;
+      background-color: var(--bg-subtle);
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .arch-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .arch-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .arch-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .arch-item {
+      padding: 13px 15px;
+      background-color: var(--bg-sheet);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-card);
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .arch-item-head {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .arch-item-text {
+      margin: 0;
+      font-size: 12px;
+      line-height: 1.5;
+      color: var(--ink-secondary);
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      right: 20px;
+      bottom: 20px;
+      z-index: 90;
+      max-width: min(360px, calc(100vw - 32px));
+      padding: 10px 14px;
+      border-radius: 10px;
+      background-color: var(--ctrl-bg);
+      color: var(--ctrl-ink);
+      font-size: 13px;
+      font-weight: 500;
+      line-height: 1.4;
+      opacity: 0;
+      transform: translateY(8px);
+      pointer-events: none;
+      transition: opacity 0.18s ease, transform 0.18s ease;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* ================= АДАПТИВ ================= */
+    @media (max-width: 1120px) {
+      .workspace {
+        grid-template-columns: 340px minmax(0, 1fr);
+      }
+      .meta-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 920px) {
+      .workspace {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .list-pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+
+      .vacancy-list {
+        max-height: 380px;
+      }
+
+      .mobile-back-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .arch-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    @media (max-width: 680px) {
+      .page-frame {
+        padding: 8px;
+        gap: 8px;
+      }
+
+      .demo-banner {
+        padding: 10px 12px;
+        font-size: 12px;
+      }
+
+      .sheet-header,
+      .toolbar,
+      .detail-pane,
+      .arch-footer {
+        padding-left: 14px;
+        padding-right: 14px;
+      }
+
+      .sheet-header {
+        padding-top: 14px;
+        padding-bottom: 14px;
+      }
+
+      .header-right {
+        width: 100%;
+        justify-content: space-between;
+      }
+
+      .header-right .btn {
+        width: 100%;
+      }
+
+      .funnel-strip {
+        width: 100%;
+      }
+
+      .funnel-stat {
+        flex: 1 1 calc(50% - 6px);
+        justify-content: space-between;
+      }
+
+      .fit-control {
+        width: 100%;
+        gap: 8px;
+        justify-content: space-between;
+      }
+
+      .fit-range {
+        flex: 1 1 60px;
+        min-width: 0;
+        width: 100%;
+      }
+
+      .sort-wrap {
+        width: 100%;
+      }
+
+      .sort-wrap .select-input {
+        flex: 1 1 auto;
+        min-width: 0;
+      }
+
+      .detail-title {
+        font-size: 19px;
+      }
+
+      .score-box {
+        align-items: flex-start;
+      }
+
+      .facts-grid,
+      .secondary-grid,
+      .meta-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+
+      .status-segmented {
+        width: 100%;
+      }
+
+      .status-seg-btn {
+        flex: 1 1 calc(50% - 6px);
+        justify-content: center;
+      }
+
+      .letter-actions-left {
+        width: 100%;
+      }
+
+      .letter-actions-left .btn {
+        flex: 1 1 auto;
+      }
+    }
+
+    @media (max-width: 420px) {
+      .btn {
+        white-space: normal;
+        text-align: center;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-workspace">Перейти к списку вакансий</a>
+
+  <div class="page-frame">
+    <!-- Явный баннер демо-режима -->
+    <div class="demo-banner" role="note" aria-label="Уведомление о демо-режиме">
+      <span class="demo-banner-dot" aria-hidden="true"></span>
+      <span class="demo-banner-text">
+        <strong>Демо-режим на синтетических данных</strong> · Локальная версия «Отклика» работает на
+        <span translate="no">Python/FastAPI + SQLite</span>, здесь показан интерактивный интерфейс без отправки реальных откликов
+      </span>
+    </div>
+
+    <!-- Белый рабочий лист (shadcn/ui Inset) -->
+    <div class="inset-sheet">
+      <header class="sheet-header">
+        <div class="brand-group">
+          <span class="brand-mark" aria-hidden="true">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 11l3 3L22 4" />
+              <path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11" />
+            </svg>
+          </span>
+          <div class="brand-copy">
+            <div class="brand-title-row">
+              <h1 class="brand-title">Отклик</h1>
+              <span class="badge badge-teal">Интерактивный стенд</span>
+            </div>
+            <p class="brand-subtitle">Отбор вакансий, оценка совпадения по фактам профиля и ручной контроль откликов</p>
+          </div>
+        </div>
+
+        <div class="header-right">
+          <div class="funnel-strip" id="funnel-strip" aria-label="Сводка воронки"></div>
+          <button type="button" class="btn" id="btn-reset-demo">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+              <path d="M3 3v5h5" />
+            </svg>
+            <span id="reset-btn-label">Сбросить демо</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Поиск, порог fit-score, сортировка и фильтры статуса -->
+      <section class="toolbar" aria-label="Фильтры и поиск по вакансиям">
+        <div class="toolbar-top">
+          <div class="search-field">
+            <label class="sr-only" for="search-input">Поиск по компании, роли или требованиям</label>
+            <span class="search-icon" aria-hidden="true">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+            </span>
+            <input
+              id="search-input"
+              name="q"
+              type="search"
+              class="text-input"
+              autocomplete="off"
+              placeholder="Поиск по компании, роли или навыкам…"
+            />
+          </div>
+
+          <div class="fit-control">
+            <label for="min-fit-range">Мин. совпадение</label>
+            <input
+              id="min-fit-range"
+              name="min_fit"
+              type="range"
+              class="fit-range"
+              min="0"
+              max="90"
+              step="5"
+              value="0"
+            />
+            <span id="min-fit-value" class="fit-value mono">0%</span>
+          </div>
+
+          <div class="sort-wrap">
+            <label for="sort-select">Сортировка</label>
+            <select id="sort-select" name="sort" class="select-input">
+              <option value="fit_desc">По оценке совпадения</option>
+              <option value="date_desc">Сначала свежие</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="toolbar-bottom">
+          <div class="status-tabs" id="status-tabs" role="group" aria-label="Фильтр по статусу воронки"></div>
+          <div class="filter-summary" id="filter-summary"></div>
+        </div>
+      </section>
+
+      <!-- Основная двухколоночная рабочая область -->
+      <main id="main-workspace" class="workspace">
+        <section class="list-pane" id="list-pane" aria-label="Список вакансий">
+          <div class="list-pane-head">
+            <span>Синтетическая база вакансий</span>
+            <span id="list-count-badge" class="mono">0 из 0</span>
+          </div>
+          <div id="vacancy-list" class="vacancy-list"></div>
+        </section>
+
+        <section id="detail-pane" class="detail-pane" aria-label="Карточка выбранной вакансии"></section>
+      </main>
+
+      <!-- Короткая плашка границ демо и архитектуры -->
+      <footer class="arch-footer" aria-label="Границы демо и архитектура продукта">
+        <div class="arch-head">
+          <h2 class="arch-title">Границы демо и архитектура продукта</h2>
+          <span class="badge">Синтетический набор · 6 записей</span>
+        </div>
+
+        <div class="arch-grid">
+          <div class="arch-item">
+            <div class="arch-item-head">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="3" width="20" height="7" rx="2" />
+                <rect x="2" y="14" width="20" height="7" rx="2" />
+                <line x1="6" y1="6.5" x2="6.01" y2="6.5" />
+                <line x1="6" y1="17.5" x2="6.01" y2="17.5" />
+              </svg>
+              <span>Локальный контур</span>
+            </div>
+            <p class="arch-item-text">
+              Рабочая версия «Отклика» запускается локально на <span translate="no">Python/FastAPI + SQLite + HTMX</span> с жёстким разделением баз <span translate="no">demo</span> и <span translate="no">real</span>.
+            </p>
+          </div>
+
+          <div class="arch-item">
+            <div class="arch-item-head">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="4" y1="21" x2="4" y2="14" />
+                <line x1="4" y1="10" x2="4" y2="3" />
+                <line x1="12" y1="21" x2="12" y2="12" />
+                <line x1="12" y1="8" x2="12" y2="3" />
+                <line x1="20" y1="21" x2="20" y2="16" />
+                <line x1="20" y1="12" x2="20" y2="3" />
+                <line x1="1" y1="14" x2="7" y2="14" />
+                <line x1="9" y1="8" x2="15" y2="8" />
+                <line x1="17" y1="16" x2="23" y2="16" />
+              </svg>
+              <span>Правила скоринга и разбор</span>
+            </div>
+            <p class="arch-item-text">
+              Детерминированные фильтры выделяют «Амбициозные», «Уточнить» и возможные дубли по связке компании и роли. ИИ-оценка опирается только на подтверждённые факты профиля.
+            </p>
+          </div>
+
+          <div class="arch-item">
+            <div class="arch-item-head">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              </svg>
+              <span>Безопасность и ручной контроль</span>
+            </div>
+            <p class="arch-item-text">
+              Автоотправки откликов нет: письмо редактируется и копируется вручную. Тексты вакансий выводятся экранированно, а в этом веб-демо нет личных данных и сетевых запросов.
+            </p>
+          </div>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      "use strict";
+
+      const STORAGE_KEY = "otklik_static_demo_state_v1";
+
+      const RESUME_VARIANTS = [
+        "AI Product Builder (синтетический шаблон)",
+        "Junior+ AI Product Manager (синтетический шаблон)",
+        "Game Producer / AI (синтетический шаблон)"
+      ];
+
+      const STATUS_ORDER = ["all", "in_progress", "shortlisted", "sent", "archived"];
+
+      const STATUS_LABELS = {
+        all: "Все",
+        in_progress: "В работе",
+        shortlisted: "Отобрано",
+        sent: "Отправлено",
+        archived: "Архив"
+      };
+
+      const BUCKET_LABELS = {
+        main: "Основной поток",
+        ambitious: "Амбициозная",
+        clarify: "Уточнить условия",
+        possible_duplicate: "Возможный дубль"
+      };
+
+      const INITIAL_VACANCIES = [
+        {
+          id: 101,
+          company: "НейроСфера (демо)",
+          title: "Junior+ AI Product Builder",
+          direction: "AI Product Builder",
+          url: "https://example.org/jobs/demo-ai-builder-101",
+          work_format: "Удалённо (РФ)",
+          geo_ru_status: "Доступна из РФ",
+          salary_raw: "130 000 – 170 000 ₽ на руки (net)",
+          published_at: "2026-12-12",
+          requirements_text: "Сборка рабочих прототипов с ИИ-агентами, понимание Git (commit/merge), интервью с пользователями, приоритизация бэклога.",
+          description_text: "Ищем продакта-сборщика в R&D команду для быстрого запуска и проверки AI-гипотез.",
+          source_snapshot_note: "Синтетическая демо-вакансия (не реальный работодатель)",
+          bucket: "main",
+          is_ambitious: false,
+          needs_clarification: false,
+          clarification_reasons: [],
+          is_possible_duplicate: false,
+          duplicate_of_id: null,
+          status: "shortlisted",
+          applied_at: "",
+          notes: "Сильный приоритет для первого ручного отклика. Приложить два кейса с рабочими прототипами.",
+          fit_score: 91,
+          ai_summary: "Сильное совпадение по циклу прототипирования с ИИ-агентами, Git и продуктовому discovery.",
+          matched_facts: [
+            "Опыт сборки MVP и релиза цифрового продукта с ИИ-инструментами",
+            "Работа с Git (ветки, коммиты, слияние)",
+            "Продуктовые интервью и приоритизация по RICE"
+          ],
+          missing_requirements: [
+            "Нет коммерческого опыта в крупной R&D-команде (уточнить масштаб команды на скрине)"
+          ],
+          recommended_resume: "AI Product Builder (синтетический шаблон)",
+          resume_variant: "AI Product Builder (синтетический шаблон)",
+          cover_letter_default: "Здравствуйте! Откликаюсь на позицию Junior+ AI Product Builder в «НейроСфере».\n\nМне близка задача быстрого вывода AI-гипотез в рабочие прототипы: я собирал MVP Telegram-бота за две недели после пользовательских интервью и доводил мобильное приложение с ИИ-инструментами до релиза и обновлений, работая с Git и приоритизацией бэклога.\n\nБуду рад показать кейсы и обсудить тестовое задание.",
+          cover_letter: "Здравствуйте! Откликаюсь на позицию Junior+ AI Product Builder в «НейроСфере».\n\nМне близка задача быстрого вывода AI-гипотез в рабочие прототипы: я собирал MVP Telegram-бота за две недели после пользовательских интервью и доводил мобильное приложение с ИИ-инструментами до релиза и обновлений, работая с Git и приоритизацией бэклога.\n\nБуду рад показать кейсы и обсудить тестовое задание.",
+          recommendation: "Откликаться сейчас",
+          history: [
+            { at: "12 дек, 10:15", status: "in_progress", comment: "Импорт в демо-базу и ИИ-разбор (91/100)" },
+            { at: "12 дек, 14:40", status: "shortlisted", comment: "Переведена в «Отобрано» после проверки фактов" }
+          ]
+        },
+        {
+          id: 102,
+          company: "Академия Поток (демо)",
+          title: "Junior+ AI Product Manager (EdTech)",
+          direction: "AI Product Manager",
+          url: "https://example.org/jobs/demo-edtech-pm-102",
+          work_format: "Удалённо (РФ)",
+          geo_ru_status: "Доступна из РФ",
+          salary_raw: "140 000 – 180 000 ₽ на руки (net)",
+          published_at: "2026-12-11",
+          requirements_text: "Запуск AI-функций на образовательной платформе, прототипирование с ИИ, кастдев, базовый SQL и таблицы.",
+          description_text: "Развитие ИИ-помощника для студентов и преподавателей в удалённой EdTech-команде.",
+          source_snapshot_note: "Синтетическая демо-вакансия (не реальный работодатель)",
+          bucket: "main",
+          is_ambitious: false,
+          needs_clarification: false,
+          clarification_reasons: [],
+          is_possible_duplicate: false,
+          duplicate_of_id: null,
+          status: "sent",
+          applied_at: "13 дек, 11:20",
+          notes: "Отклик зафиксирован вручную на площадке. Ждать ответа в течение 3 рабочих дней.",
+          fit_score: 87,
+          ai_summary: "Хороший фит: сочетание продуктового цикла с ИИ и педагогического бэкграунда.",
+          matched_facts: [
+            "Педагогическое образование и опыт методической упаковки",
+            "Запуск цифровых продуктов с ИИ-прототипированием",
+            "Базовый SQL и Excel / Google Sheets"
+          ],
+          missing_requirements: [
+            "Нет опыта с боевыми продуктовыми дашбордами в онлайн-школах"
+          ],
+          recommended_resume: "Junior+ AI Product Manager (синтетический шаблон)",
+          resume_variant: "Junior+ AI Product Manager (синтетический шаблон)",
+          cover_letter_default: "Здравствуйте! Откликаюсь на роль Junior+ AI Product Manager в «Академии Поток».\n\nУ меня профильное педагогическое образование и практический опыт создания цифровых продуктов с ИИ: от пользовательских интервью и сборки прототипов до релиза. Умею работать с бэклогом, CJM и базовым SQL.\n\nГотов обсудить задачи по AI-помощнику на коротком созвоне.",
+          cover_letter: "Здравствуйте! Откликаюсь на роль Junior+ AI Product Manager в «Академии Поток».\n\nУ меня профильное педагогическое образование и практический опыт создания цифровых продуктов с ИИ: от пользовательских интервью и сборки прототипов до релиза. Умею работать с бэклогом, CJM и базовым SQL.\n\nГотов обсудить задачи по AI-помощнику на коротком созвоне.",
+          recommendation: "Откликаться сейчас",
+          history: [
+            { at: "11 дек, 16:05", status: "in_progress", comment: "Импорт в демо-базу и ИИ-разбор (87/100)" },
+            { at: "12 дек, 09:30", status: "shortlisted", comment: "Выбрано резюме Junior+ AI Product Manager" },
+            { at: "13 дек, 11:20", status: "sent", comment: "Ручная отметка об отправке отклика" }
+          ]
+        },
+        {
+          id: 103,
+          company: "СеверГеймс (демо)",
+          title: "Junior Game Producer / AI-пайплайн",
+          direction: "Game Producer",
+          url: "https://example.org/jobs/demo-game-prod-103",
+          work_format: "Удалённо (РФ/СНГ)",
+          geo_ru_status: "Доступна из РФ",
+          salary_raw: "110 000 – 150 000 ₽ на руки (net)",
+          published_at: "2026-12-10",
+          requirements_text: "Понимание мобильного геймдева, проектирование игрового цикла, работа с тестированием, интерес к ИИ-инструментам.",
+          description_text: "Помощь в запуске мобильных прототипов и координация небольшой распределённой команды.",
+          source_snapshot_note: "Синтетическая демо-вакансия (не реальный работодатель)",
+          bucket: "main",
+          is_ambitious: false,
+          needs_clarification: false,
+          clarification_reasons: [],
+          is_possible_duplicate: false,
+          duplicate_of_id: null,
+          status: "in_progress",
+          applied_at: "",
+          notes: "",
+          fit_score: 84,
+          ai_summary: "Релевантный релиз мобильного продукта и работа с тестированием закрывают ключевые требования.",
+          matched_facts: [
+            "Опыт доведения мобильного приложения до релиза и обновлений",
+            "Работа с ИИ-инструментами и кросс-функциональными задачами"
+          ],
+          missing_requirements: [
+            "Необходимо уточнить глубину требований к F2P-монетизации и LiveOps"
+          ],
+          recommended_resume: "Game Producer / AI (синтетический шаблон)",
+          resume_variant: "Game Producer / AI (синтетический шаблон)",
+          cover_letter_default: "Здравствуйте! Интересна вакансия Junior Game Producer в «СеверГеймс».\n\nЕсть практический опыт выпуска мобильного приложения с использованием ИИ-инструментов: от проектирования цикла и тестирования на устройствах до релиза. Готов показать сборку и разобрать продуктовые решения.",
+          cover_letter: "Здравствуйте! Интересна вакансия Junior Game Producer в «СеверГеймс».\n\nЕсть практический опыт выпуска мобильного приложения с использованием ИИ-инструментов: от проектирования цикла и тестирования на устройствах до релиза. Готов показать сборку и разобрать продуктовые решения.",
+          recommendation: "Откликаться сейчас",
+          history: [
+            { at: "10 дек, 18:10", status: "in_progress", comment: "Импорт в демо-базу и ИИ-разбор (84/100)" }
+          ]
+        },
+        {
+          id: 104,
+          company: "КорпПлатформа (демо)",
+          title: "Product Owner AI-автоматизации",
+          direction: "AI Implementation / Automation",
+          url: "https://example.org/jobs/demo-ambitious-po-104",
+          work_format: "Удалённо (РФ)",
+          geo_ru_status: "Доступна из РФ",
+          salary_raw: "180 000 – 240 000 ₽ на руки (net)",
+          published_at: "2026-12-09",
+          requirements_text: "Опыт Product Owner от 3 лет в IT, управление бэклогом AI-автоматизаций, интеграция агентов, API.",
+          description_text: "Амбициозная позиция с требованием 3+ лет стажа: система НЕ отбрасывает её, а выносит во вкладку «Амбициозные».",
+          source_snapshot_note: "Синтетическая демо-вакансия (не реальный работодатель)",
+          bucket: "ambitious",
+          is_ambitious: true,
+          needs_clarification: false,
+          clarification_reasons: [],
+          is_possible_duplicate: false,
+          duplicate_of_id: null,
+          status: "in_progress",
+          applied_at: "",
+          notes: "Проверить, готовы ли смотреть сильных Junior+ через тестовое задание.",
+          fit_score: 68,
+          ai_summary: "Амбициозный отклик: по стеку ИИ-прототипирования есть сильная база, но не закрыт формальный порог 3+ лет PO.",
+          matched_facts: [
+            "Опыт самостоятельной сборки MVP с ИИ и ведения бэклога"
+          ],
+          missing_requirements: [
+            "Требуется опыт Product Owner от 3 лет в IT",
+            "Нет подтверждённого опыта enterprise API-интеграций"
+          ],
+          recommended_resume: "AI Product Builder (синтетический шаблон)",
+          resume_variant: "AI Product Builder (синтетический шаблон)",
+          cover_letter_default: "Здравствуйте! Вижу требование 3+ лет в роли PO: формально у меня меньше коммерческого стажа, но есть реальный опыт доведения продуктов с ИИ-агентами от интервью и прототипа до релиза. Если команде важна скорость сборки и проверки гипотез, буду рад обсудить кейсы.",
+          cover_letter: "Здравствуйте! Вижу требование 3+ лет в роли PO: формально у меня меньше коммерческого стажа, но есть реальный опыт доведения продуктов с ИИ-агентами от интервью и прототипа до релиза. Если команде важна скорость сборки и проверки гипотез, буду рад обсудить кейсы.",
+          recommendation: "Амбициозный отклик",
+          history: [
+            { at: "09 дек, 13:50", status: "in_progress", comment: "Помечена правилом «Амбициозная» (требование 3+ лет)" }
+          ]
+        },
+        {
+          id: 105,
+          company: "СтартапВектор (демо)",
+          title: "Специалист по ИИ-автоматизации процессов",
+          direction: "AI Automation",
+          url: "https://example.org/jobs/demo-clarify-auto-105",
+          work_format: "Удалённо (уточнить оформление из РФ)",
+          geo_ru_status: "Уточнить доступность из РФ",
+          salary_raw: "По договорённости",
+          published_at: "2026-12-08",
+          requirements_text: "Проектирование сценариев с ИИ-агентами, декомпозиция бизнес-процессов, промпт-инжиниринг.",
+          description_text: "Не указана зарплата и требует уточнения оформление: система помечает флагом «Уточнить».",
+          source_snapshot_note: "Синтетическая демо-вакансия (не реальный работодатель)",
+          bucket: "clarify",
+          is_ambitious: false,
+          needs_clarification: true,
+          clarification_reasons: [
+            "В карточке не указана зарплатная вилка",
+            "Требуется уточнить оформление и доступность удалённой работы из РФ"
+          ],
+          is_possible_duplicate: false,
+          duplicate_of_id: null,
+          status: "in_progress",
+          applied_at: "",
+          notes: "",
+          fit_score: 76,
+          ai_summary: "По задачам подходит хорошо, но перед тратой времени нужно уточнить вилку и оформление.",
+          matched_facts: [
+            "Опыт сборки B2B-бота и автоматизации сценариев с ИИ",
+            "Декомпозиция задач и структурирование процессов"
+          ],
+          missing_requirements: [
+            "Зарплата и оформление из РФ не указаны в карточке"
+          ],
+          recommended_resume: "AI Product Builder (синтетический шаблон)",
+          resume_variant: "AI Product Builder (синтетический шаблон)",
+          cover_letter_default: "Здравствуйте! Интересна роль по ИИ-автоматизации процессов. Собирал B2B-бота и цифровые продукты с ИИ-агентами, умею раскладывать процессы на шаги и проверять результат. Подскажите, пожалуйста, ориентир по вилке и формату оформления?",
+          cover_letter: "Здравствуйте! Интересна роль по ИИ-автоматизации процессов. Собирал B2B-бота и цифровые продукты с ИИ-агентами, умею раскладывать процессы на шаги и проверять результат. Подскажите, пожалуйста, ориентир по вилке и формату оформления?",
+          recommendation: "Уточнить условия",
+          history: [
+            { at: "08 дек, 15:10", status: "in_progress", comment: "Помечена правилом «Уточнить» (нет вилки и условий РФ)" }
+          ]
+        },
+        {
+          id: 106,
+          company: "НейроСфера (демо)",
+          title: "Junior+ AI Product Builder",
+          direction: "AI Product Builder",
+          url: "https://mirror.example.org/vacancies/neuro-sphere-copy-999",
+          work_format: "Удалённо (РФ)",
+          geo_ru_status: "Доступна из РФ",
+          salary_raw: "130 000 – 170 000 ₽ на руки (net)",
+          published_at: "2026-12-12",
+          requirements_text: "Та же компания и должность, но другая ссылка: система помечает как «Возможный дубль», не удаляя молча.",
+          description_text: "Демонстрация детектора возможных дублей по связке (компания + название).",
+          source_snapshot_note: "Синтетическая демо-вакансия (проверка возможного дубля)",
+          bucket: "possible_duplicate",
+          is_ambitious: false,
+          needs_clarification: false,
+          clarification_reasons: [],
+          is_possible_duplicate: true,
+          duplicate_of_id: 101,
+          status: "archived",
+          applied_at: "",
+          notes: "Оставлена в архиве, так как дублирует карточку #101 с другого зеркала.",
+          fit_score: null,
+          ai_summary: "",
+          matched_facts: [],
+          missing_requirements: [],
+          recommended_resume: "",
+          resume_variant: "AI Product Builder (синтетический шаблон)",
+          cover_letter_default: "",
+          cover_letter: "",
+          recommendation: "",
+          history: [
+            { at: "12 дек, 10:16", status: "archived", comment: "Детектор отметил возможный дубль карточки #101" }
+          ]
+        }
+      ];
+
+      function cloneData(data) {
+        return JSON.parse(JSON.stringify(data));
+      }
+
+      const dateFormatter = new Intl.DateTimeFormat("ru-RU", {
+        day: "numeric",
+        month: "short",
+        year: "numeric"
+      });
+
+      const stampFormatter = new Intl.DateTimeFormat("ru-RU", {
+        day: "2-digit",
+        month: "short",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+
+      const numberFormatter = new Intl.NumberFormat("ru-RU");
+
+      function formatIsoDate(iso) {
+        if (!iso) return "Не указана";
+        const parts = iso.split("-").map(Number);
+        if (parts.length !== 3 || parts.some(Number.isNaN)) return iso;
+        const dt = new Date(parts[0], parts[1] - 1, parts[2]);
+        return dateFormatter.format(dt);
+      }
+
+      function nowStamp() {
+        return stampFormatter.format(new Date()).replace(".", "");
+      }
+
+      function createSvg(pathStrings, size = 15) {
+        const svgNS = "http://www.w3.org/2000/svg";
+        const svg = document.createElementNS(svgNS, "svg");
+        svg.setAttribute("width", String(size));
+        svg.setAttribute("height", String(size));
+        svg.setAttribute("viewBox", "0 0 24 24");
+        svg.setAttribute("fill", "none");
+        svg.setAttribute("stroke", "currentColor");
+        svg.setAttribute("stroke-width", "1.9");
+        svg.setAttribute("stroke-linecap", "round");
+        svg.setAttribute("stroke-linejoin", "round");
+        svg.setAttribute("aria-hidden", "true");
+        for (const d of pathStrings) {
+          const p = document.createElementNS(svgNS, "path");
+          p.setAttribute("d", d);
+          svg.appendChild(p);
+        }
+        return svg;
+      }
+
+      const ICONS = {
+        check: () => createSvg(["M20 6 9 17l-5-5"], 14),
+        alert: () => createSvg(["M12 9v4", "M12 17h.01", "M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"], 15),
+        copy: () => createSvg(["M9 9h11v11H9z", "M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"], 14),
+        external: () => createSvg(["M15 3h6v6", "M10 14 21 3", "M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"], 14),
+        undo: () => createSvg(["M3 7v6h6", "M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"], 14),
+        arrowLeft: () => createSvg(["M19 12H5", "M12 19l-7-7 7-7"], 14),
+        chevronDown: () => createSvg(["M6 9l6 6 6-6"], 15)
+      };
+
+      function el(tag, props, children) {
+        const node = document.createElement(tag);
+        if (props) {
+          for (const [k, v] of Object.entries(props)) {
+            if (v === undefined || v === null || v === false) continue;
+            if (k === "className") {
+              node.className = v;
+            } else if (k === "textContent") {
+              node.textContent = v;
+            } else if (k.startsWith("on") && typeof v === "function") {
+              node.addEventListener(k.slice(2).toLowerCase(), v);
+            } else if (k === "dataset" && typeof v === "object") {
+              for (const [dk, dv] of Object.entries(v)) {
+                node.dataset[dk] = String(dv);
+              }
+            } else {
+              node.setAttribute(k, String(v));
+            }
+          }
+        }
+        if (children !== undefined && children !== null) {
+          const list = Array.isArray(children) ? children : [children];
+          for (const child of list) {
+            if (child === undefined || child === null || child === false) continue;
+            if (typeof child === "string" || typeof child === "number") {
+              node.appendChild(document.createTextNode(String(child)));
+            } else {
+              node.appendChild(child);
+            }
+          }
+        }
+        return node;
+      }
+
+      function scoreTone(score) {
+        if (score === null || score === undefined) return "neutral";
+        if (score >= 80) return "teal";
+        if (score >= 60) return "amber";
+        return "crimson";
+      }
+
+      function statusBadgeClass(status) {
+        if (status === "shortlisted") return "badge badge-teal";
+        if (status === "sent") return "badge badge-emerald";
+        if (status === "archived") return "badge";
+        return "badge";
+      }
+
+      function loadInitialState() {
+        const fallback = {
+          vacancies: cloneData(INITIAL_VACANCIES),
+          selectedId: 101,
+          statusFilter: "all",
+          minFit: 0,
+          search: "",
+          sortBy: "fit_desc"
+        };
+
+        try {
+          const raw = window.sessionStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            if (Array.isArray(parsed.vacancies) && parsed.vacancies.length === INITIAL_VACANCIES.length) {
+              fallback.vacancies = parsed.vacancies;
+              if (typeof parsed.selectedId === "number") fallback.selectedId = parsed.selectedId;
+              if (STATUS_ORDER.includes(parsed.statusFilter)) fallback.statusFilter = parsed.statusFilter;
+              if (typeof parsed.minFit === "number" && parsed.minFit >= 0 && parsed.minFit <= 90) {
+                fallback.minFit = parsed.minFit;
+              }
+              if (typeof parsed.search === "string") fallback.search = parsed.search;
+              if (parsed.sortBy === "fit_desc" || parsed.sortBy === "date_desc") {
+                fallback.sortBy = parsed.sortBy;
+              }
+            }
+          }
+        } catch (_err) {
+          // Работаем полностью в оперативной памяти, если sessionStorage недоступен
+        }
+
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const qStatus = params.get("status");
+          const qFit = Number(params.get("minFit"));
+          const qId = Number(params.get("id"));
+          if (qStatus && STATUS_ORDER.includes(qStatus)) fallback.statusFilter = qStatus;
+          if (!Number.isNaN(qFit) && qFit >= 0 && qFit <= 90) fallback.minFit = Math.round(qFit / 5) * 5;
+          if (!Number.isNaN(qId) && fallback.vacancies.some((v) => v.id === qId)) fallback.selectedId = qId;
+        } catch (_err) {
+          // Игнорируем некорректные параметры URL
+        }
+
+        return fallback;
+      }
+
+      let state = loadInitialState();
+      let toastTimer = null;
+      let resetConfirmTimer = null;
+      let awaitingResetConfirm = false;
+
+      const dom = {
+        funnelStrip: document.getElementById("funnel-strip"),
+        btnReset: document.getElementById("btn-reset-demo"),
+        resetBtnLabel: document.getElementById("reset-btn-label"),
+        searchInput: document.getElementById("search-input"),
+        minFitRange: document.getElementById("min-fit-range"),
+        minFitValue: document.getElementById("min-fit-value"),
+        sortSelect: document.getElementById("sort-select"),
+        statusTabs: document.getElementById("status-tabs"),
+        filterSummary: document.getElementById("filter-summary"),
+        listPane: document.getElementById("list-pane"),
+        listCountBadge: document.getElementById("list-count-badge"),
+        vacancyList: document.getElementById("vacancy-list"),
+        detailPane: document.getElementById("detail-pane"),
+        toast: document.getElementById("toast")
+      };
+
+      function persistState() {
+        try {
+          window.sessionStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (_err) {
+          // Без ошибки в приватном режиме или ограниченных окружениях
+        }
+        try {
+          if (window.location.protocol === "http:" || window.location.protocol === "https:") {
+            const url = new URL(window.location.href);
+            if (state.statusFilter !== "all") url.searchParams.set("status", state.statusFilter);
+            else url.searchParams.delete("status");
+
+            if (state.minFit > 0) url.searchParams.set("minFit", String(state.minFit));
+            else url.searchParams.delete("minFit");
+
+            if (state.selectedId) url.searchParams.set("id", String(state.selectedId));
+            window.history.replaceState(null, "", url.toString());
+          }
+        } catch (_err) {
+          // Игнорируем ограничения History API
+        }
+      }
+
+      function showToast(message) {
+        dom.toast.textContent = message;
+        dom.toast.classList.add("is-visible");
+        if (toastTimer) clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          dom.toast.classList.remove("is-visible");
+        }, 2600);
+      }
+
+      function hasUserEdits() {
+        return JSON.stringify(state.vacancies) !== JSON.stringify(INITIAL_VACANCIES);
+      }
+
+      function computeStatusCounts() {
+        const counts = {
+          all: state.vacancies.length,
+          in_progress: 0,
+          shortlisted: 0,
+          sent: 0,
+          archived: 0
+        };
+        for (const v of state.vacancies) {
+          if (counts[v.status] !== undefined) counts[v.status] += 1;
+        }
+        return counts;
+      }
+
+      function getFilteredVacancies() {
+        const needle = state.search.trim().toLowerCase();
+        const filtered = state.vacancies.filter((v) => {
+          if (state.statusFilter !== "all" && v.status !== state.statusFilter) {
+            return false;
+          }
+          if (state.minFit > 0) {
+            if (v.fit_score === null || v.fit_score < state.minFit) {
+              return false;
+            }
+          }
+          if (needle) {
+            const haystack = [
+              v.title,
+              v.company,
+              v.direction,
+              v.work_format,
+              v.salary_raw,
+              v.requirements_text,
+              v.ai_summary
+            ].join(" ").toLowerCase();
+            if (!haystack.includes(needle)) {
+              return false;
+            }
+          }
+          return true;
+        });
+
+        filtered.sort((a, b) => {
+          if (state.sortBy === "date_desc") {
+            const byDate = (b.published_at || "").localeCompare(a.published_at || "");
+            if (byDate !== 0) return byDate;
+          }
+          const scoreA = a.fit_score === null ? -1 : a.fit_score;
+          const scoreB = b.fit_score === null ? -1 : b.fit_score;
+          if (scoreB !== scoreA) return scoreB - scoreA;
+          return a.id - b.id;
+        });
+
+        return filtered;
+      }
+
+      function renderFunnelStrip(counts) {
+        dom.funnelStrip.textContent = "";
+        const scored = state.vacancies.filter((v) => typeof v.fit_score === "number");
+        const avgFit = scored.length
+          ? Math.round(scored.reduce((acc, v) => acc + v.fit_score, 0) / scored.length)
+          : 0;
+
+        const items = [
+          { label: "В работе", value: String(counts.in_progress), cls: "" },
+          { label: "Отобрано", value: String(counts.shortlisted), cls: "stat-teal" },
+          { label: "Отправлено", value: String(counts.sent), cls: "stat-emerald" },
+          { label: "Средний фит", value: `${avgFit}%`, cls: "" }
+        ];
+
+        for (const item of items) {
+          dom.funnelStrip.appendChild(
+            el("div", { className: `funnel-stat ${item.cls}`.trim() }, [
+              el("span", { textContent: item.label }),
+              el("strong", { textContent: item.value })
+            ])
+          );
+        }
+      }
+
+      function renderStatusTabs(counts) {
+        dom.statusTabs.textContent = "";
+        for (const key of STATUS_ORDER) {
+          const isActive = state.statusFilter === key;
+          const btn = el(
+            "button",
+            {
+              type: "button",
+              className: "status-tab",
+              "aria-pressed": isActive ? "true" : "false",
+              onClick: () => {
+                state.statusFilter = key;
+                persistState();
+                renderAll();
+              }
+            },
+            [
+              el("span", { textContent: STATUS_LABELS[key] }),
+              el("span", { className: "tab-count", textContent: String(counts[key]) })
+            ]
+          );
+          dom.statusTabs.appendChild(btn);
+        }
+      }
+
+      function renderFilterSummary(filteredCount) {
+        dom.filterSummary.textContent = "";
+        const hasActiveFilters =
+          state.statusFilter !== "all" || state.minFit > 0 || state.search.trim().length > 0;
+
+        dom.filterSummary.appendChild(
+          el("span", {
+            className: "tabular",
+            textContent: `Показано ${filteredCount} из ${state.vacancies.length}`
+          })
+        );
+
+        if (hasActiveFilters) {
+          dom.filterSummary.appendChild(
+            el("button", {
+              type: "button",
+              className: "btn btn-ghost btn-sm",
+              textContent: "Сбросить фильтры",
+              onClick: () => {
+                state.statusFilter = "all";
+                state.minFit = 0;
+                state.search = "";
+                dom.searchInput.value = "";
+                dom.minFitRange.value = "0";
+                dom.minFitValue.textContent = "0%";
+                persistState();
+                renderAll();
+              }
+            })
+          );
+        }
+      }
+
+      function renderResetButton() {
+        const dirty = hasUserEdits();
+        if (awaitingResetConfirm) {
+          dom.btnReset.classList.add("btn-warning");
+          dom.resetBtnLabel.textContent = "Подтвердить сброс?";
+        } else {
+          dom.btnReset.classList.remove("btn-warning");
+          dom.resetBtnLabel.textContent = dirty ? "Сбросить демо (есть правки)" : "Сбросить демо";
+        }
+      }
+
+      function renderVacancyList(filtered) {
+        dom.vacancyList.textContent = "";
+        dom.listCountBadge.textContent = `${filtered.length} из ${state.vacancies.length}`;
+
+        if (filtered.length === 0) {
+          dom.vacancyList.appendChild(
+            el("div", { className: "empty-state" }, [
+              el("p", { className: "empty-state-title", textContent: "Нет вакансий по выбранным условиям" }),
+              el("p", {
+                className: "empty-state-desc",
+                textContent: "Снизьте порог совпадения, очистите строку поиска или откройте вкладку «Все»."
+              }),
+              el("button", {
+                type: "button",
+                className: "btn btn-sm",
+                textContent: "Показать все 6 вакансий",
+                onClick: () => {
+                  state.statusFilter = "all";
+                  state.minFit = 0;
+                  state.search = "";
+                  dom.searchInput.value = "";
+                  dom.minFitRange.value = "0";
+                  dom.minFitValue.textContent = "0%";
+                  persistState();
+                  renderAll();
+                }
+              })
+            ])
+          );
+          return;
+        }
+
+        for (const vac of filtered) {
+          const isSelected = vac.id === state.selectedId;
+          const tone = scoreTone(vac.fit_score);
+          const scoreBadgeClass =
+            tone === "teal"
+              ? "badge badge-teal badge-score"
+              : tone === "amber"
+              ? "badge badge-amber badge-score"
+              : tone === "crimson"
+              ? "badge badge-crimson badge-score"
+              : "badge badge-score";
+
+          const badges = [
+            el("span", {
+              className: statusBadgeClass(vac.status),
+              textContent: STATUS_LABELS[vac.status]
+            })
+          ];
+
+          if (vac.is_ambitious) {
+            badges.push(el("span", { className: "badge badge-amber", textContent: "Амбициозная" }));
+          }
+          if (vac.needs_clarification) {
+            badges.push(el("span", { className: "badge badge-amber", textContent: "Уточнить" }));
+          }
+          if (vac.is_possible_duplicate) {
+            badges.push(el("span", { className: "badge badge-crimson", textContent: "Возможный дубль" }));
+          }
+
+          const card = el(
+            "button",
+            {
+              type: "button",
+              className: "vac-item",
+              "aria-current": isSelected ? "true" : "false",
+              onClick: () => {
+                state.selectedId = vac.id;
+                persistState();
+                renderAll();
+                if (window.matchMedia("(max-width: 920px)").matches) {
+                  dom.detailPane.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+              },
+              onKeyDown: (ev) => {
+                if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp") return;
+                ev.preventDefault();
+                const idx = filtered.findIndex((item) => item.id === vac.id);
+                if (idx === -1) return;
+                const nextIdx = ev.key === "ArrowDown"
+                  ? Math.min(filtered.length - 1, idx + 1)
+                  : Math.max(0, idx - 1);
+                const nextVac = filtered[nextIdx];
+                if (nextVac && nextVac.id !== state.selectedId) {
+                  state.selectedId = nextVac.id;
+                  persistState();
+                  renderAll();
+                  const nextBtn = dom.vacancyList.children[nextIdx];
+                  if (nextBtn && typeof nextBtn.focus === "function") nextBtn.focus();
+                }
+              }
+            },
+            [
+              el("div", { className: "vac-item-top" }, [
+                el("span", { className: "vac-item-title", textContent: vac.title }),
+                el("span", {
+                  className: scoreBadgeClass,
+                  textContent: vac.fit_score !== null ? `${vac.fit_score}%` : "Дубль"
+                })
+              ]),
+              el("div", { className: "vac-item-company", textContent: `${vac.company} · ${vac.direction}` }),
+              el("div", { className: "vac-item-meta tabular" }, [
+                el("span", { textContent: vac.salary_raw }),
+                el("span", { textContent: "·" }),
+                el("span", { textContent: vac.work_format })
+              ]),
+              el("div", { className: "vac-item-badges" }, badges)
+            ]
+          );
+
+          dom.vacancyList.appendChild(card);
+        }
+      }
+
+      function updateVacancyStatus(vac, nextStatus) {
+        if (vac.status === nextStatus) return;
+        const stamp = nowStamp();
+        vac.status = nextStatus;
+        let comment = `Статус изменён на «${STATUS_LABELS[nextStatus]}»`;
+        if (nextStatus === "sent") {
+          vac.applied_at = stamp;
+          comment = "Ручная фиксация отправки отклика в демо-сессии";
+        }
+        vac.history.unshift({
+          at: stamp,
+          status: nextStatus,
+          comment
+        });
+        persistState();
+        renderAll();
+        showToast(`${vac.company}: статус «${STATUS_LABELS[nextStatus]}»`);
+      }
+
+      async function copyCoverLetter(text, buttonEl) {
+        const trimmed = (text || "").trim();
+        if (!trimmed) {
+          showToast("Черновик письма пуст. Введите текст перед копированием.");
+          return;
+        }
+        let copied = false;
+        try {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            await navigator.clipboard.writeText(text);
+            copied = true;
+          }
+        } catch (_err) {
+          copied = false;
+        }
+
+        if (!copied) {
+          const area = document.getElementById("cover-letter-input");
+          if (area) {
+            area.focus();
+            area.select();
+            try {
+              copied = document.execCommand("copy");
+            } catch (_err) {
+              copied = false;
+            }
+          }
+        }
+
+        if (copied) {
+          showToast("Сопроводительное письмо скопировано в буфер обмена");
+          if (buttonEl) {
+            const labelNode = buttonEl.querySelector("[data-copy-label]");
+            if (labelNode) {
+              labelNode.textContent = "Скопировано";
+              setTimeout(() => {
+                labelNode.textContent = "Скопировать письмо";
+              }, 1800);
+            }
+          }
+        } else {
+          showToast("Браузер ограничил доступ к буферу. Скопируйте выделенный текст вручную.");
+        }
+      }
+
+      function renderDetailPane(filtered) {
+        dom.detailPane.textContent = "";
+
+        let active = state.vacancies.find((v) => v.id === state.selectedId) || null;
+        if (filtered.length > 0 && (!active || !filtered.some((v) => v.id === active.id))) {
+          active = filtered[0];
+          state.selectedId = active.id;
+        }
+
+        if (!active || filtered.length === 0) {
+          dom.detailPane.appendChild(
+            el("div", { className: "empty-state" }, [
+              el("p", { className: "empty-state-title", textContent: "Карточка не выбрана" }),
+              el("p", {
+                className: "empty-state-desc",
+                textContent: "Выберите вакансию из списка слева или ослабьте фильтры, чтобы посмотреть разбор и черновик письма."
+              })
+            ])
+          );
+          return;
+        }
+
+        // Мобильная кнопка возврата к списку
+        dom.detailPane.appendChild(
+          el("div", { className: "mobile-back-row" }, [
+            el(
+              "button",
+              {
+                type: "button",
+                className: "btn btn-sm",
+                onClick: () => {
+                  dom.listPane.scrollIntoView({ behavior: "smooth", block: "start" });
+                }
+              },
+              [ICONS.arrowLeft(), el("span", { textContent: "К списку вакансий" })]
+            ),
+            el("span", { className: "badge mono", textContent: `ID #${active.id}` })
+          ])
+        );
+
+        // Шапка карточки
+        const tone = scoreTone(active.fit_score);
+        const scoreBox = el("div", { className: "score-box" }, [
+          el("div", { className: `score-pill-lg ${tone !== "neutral" ? `tone-${tone}` : ""}`.trim() }, [
+            el("span", {
+              className: "score-pill-value",
+              textContent: active.fit_score !== null ? `${active.fit_score}/100` : "Без оценки"
+            }),
+            el("span", {
+              className: "score-pill-caption",
+              textContent: active.fit_score !== null ? "fit-score" : "дубль"
+            })
+          ]),
+          active.recommendation
+            ? el("span", {
+                className:
+                  tone === "teal"
+                    ? "badge badge-teal"
+                    : tone === "amber"
+                    ? "badge badge-amber"
+                    : "badge",
+                textContent: active.recommendation
+              })
+            : null
+        ]);
+
+        dom.detailPane.appendChild(
+          el("div", { className: "detail-head" }, [
+            el("div", { className: "detail-title-wrap" }, [
+              el("h2", { className: "detail-title", textContent: active.title }),
+              el("div", { className: "detail-sub" }, [
+                el("strong", { textContent: active.company }),
+                el("span", { textContent: "·" }),
+                el("span", { textContent: active.direction }),
+                el("span", { textContent: "·" }),
+                el("span", {
+                  className: "tabular",
+                  textContent: `Опубликована ${formatIsoDate(active.published_at)}`
+                }),
+                el("span", { textContent: "·" }),
+                el("span", { className: "mono", textContent: `ID #${active.id}` })
+              ])
+            ]),
+            scoreBox
+          ])
+        );
+
+        // Панель переключения статуса в воронке
+        const statusButtons = ["in_progress", "shortlisted", "sent", "archived"].map((stKey) => {
+          const pressed = active.status === stKey;
+          return el(
+            "button",
+            {
+              type: "button",
+              className: `status-seg-btn ${stKey === "sent" ? "is-sent" : ""}`.trim(),
+              "aria-pressed": pressed ? "true" : "false",
+              onClick: () => updateVacancyStatus(active, stKey)
+            },
+            [
+              pressed ? ICONS.check() : null,
+              el("span", { textContent: STATUS_LABELS[stKey] })
+            ]
+          );
+        });
+
+        dom.detailPane.appendChild(
+          el("div", { className: "status-bar", role: "group", "aria-label": "Статус вакансии в воронке" }, [
+            el("span", { className: "status-bar-label", textContent: "Статус в воронке:" }),
+            el("div", { className: "status-segmented" }, statusButtons)
+          ])
+        );
+
+        // Метаданные
+        const metaItems = [
+          { label: "Зарплата", value: active.salary_raw },
+          { label: "Формат работы", value: active.work_format },
+          { label: "Доступность из РФ", value: active.geo_ru_status },
+          {
+            label: "Категория / отклик",
+            value: active.applied_at
+              ? `${BUCKET_LABELS[active.bucket]} · отклик ${active.applied_at}`
+              : BUCKET_LABELS[active.bucket]
+          }
+        ];
+
+        dom.detailPane.appendChild(
+          el(
+            "div",
+            { className: "meta-grid" },
+            metaItems.map((m) =>
+              el("div", { className: "meta-cell" }, [
+                el("div", { className: "meta-label", textContent: m.label }),
+                el("div", { className: "meta-value tabular", textContent: m.value })
+              ])
+            )
+          )
+        );
+
+        // Плашки правил: Уточнить или Возможный дубль
+        if (active.needs_clarification && active.clarification_reasons.length > 0) {
+          dom.detailPane.appendChild(
+            el("div", { className: "callout callout-amber", role: "note" }, [
+              el("div", { className: "callout-body" }, [
+                el("span", { className: "callout-icon" }, ICONS.alert()),
+                el("div", null, [
+                  el("div", { className: "callout-title", textContent: "Правило «Уточнить»: проверьте условия до траты времени" }),
+                  el(
+                    "ul",
+                    { className: "callout-list" },
+                    active.clarification_reasons.map((r) => el("li", { textContent: r }))
+                  )
+                ])
+              ])
+            ])
+          );
+        }
+
+        if (active.is_possible_duplicate && active.duplicate_of_id) {
+          dom.detailPane.appendChild(
+            el("div", { className: "callout callout-crimson", role: "note" }, [
+              el("div", { className: "callout-body" }, [
+                el("span", { className: "callout-icon" }, ICONS.alert()),
+                el("div", null, [
+                  el("div", {
+                    className: "callout-title",
+                    textContent: `Возможный дубль карточки #${active.duplicate_of_id}`
+                  }),
+                  el("div", {
+                    textContent: "Совпали компания и должность при другой ссылке. Система не удаляет запись молча, чтобы исключить ложное скрытие."
+                  })
+                ])
+              ]),
+              el("button", {
+                type: "button",
+                className: "btn btn-sm",
+                textContent: `Открыть оригинал #${active.duplicate_of_id}`,
+                onClick: () => {
+                  state.statusFilter = "all";
+                  state.minFit = 0;
+                  dom.minFitRange.value = "0";
+                  dom.minFitValue.textContent = "0%";
+                  state.selectedId = active.duplicate_of_id;
+                  persistState();
+                  renderAll();
+                }
+              })
+            ])
+          );
+        }
+
+        // Секция AI-разбора
+        const aiSection = el("section", { className: "detail-section" }, [
+          el("div", { className: "section-head" }, [
+            el("h3", { className: "section-title", textContent: "Разбор совпадения по фактам профиля" }),
+            el("span", { className: "section-hint", textContent: active.source_snapshot_note })
+          ])
+        ]);
+
+        if (active.fit_score !== null) {
+          aiSection.appendChild(el("p", { className: "ai-summary", textContent: active.ai_summary }));
+
+          const matchedList = active.matched_facts.length
+            ? active.matched_facts.map((fact) =>
+                el("li", null, [
+                  el("span", { className: "fact-bullet" }, ICONS.check()),
+                  el("span", { textContent: fact })
+                ])
+              )
+            : [el("li", { textContent: "Совпадения не указаны" })];
+
+          const missingList = active.missing_requirements.length
+            ? active.missing_requirements.map((gap) =>
+                el("li", null, [
+                  el("span", { className: "fact-bullet" }, ICONS.alert()),
+                  el("span", { textContent: gap })
+                ])
+              )
+            : [el("li", { textContent: "Критических пробелов не отмечено" })];
+
+          aiSection.appendChild(
+            el("div", { className: "facts-grid" }, [
+              el("div", { className: "facts-box box-matched" }, [
+                el("h4", { className: "facts-box-title" }, [
+                  ICONS.check(),
+                  el("span", { textContent: `Совпавшие факты (${active.matched_facts.length})` })
+                ]),
+                el("ul", { className: "facts-list" }, matchedList)
+              ]),
+              el("div", { className: "facts-box box-missing" }, [
+                el("h4", { className: "facts-box-title" }, [
+                  ICONS.alert(),
+                  el("span", { textContent: `Пробелы и риски (${active.missing_requirements.length})` })
+                ]),
+                el("ul", { className: "facts-list" }, missingList)
+              ])
+            ])
+          );
+        } else {
+          aiSection.appendChild(
+            el("div", { className: "empty-state" }, [
+              el("p", { className: "empty-state-title", textContent: "ИИ-разбор не запускался для возможного дубля" }),
+              el("p", {
+                className: "empty-state-desc",
+                textContent: "Экономия лимита анализа: сначала проверьте оригинальную карточку #101, а дубль можно оставить в архиве."
+              })
+            ])
+          );
+        }
+        dom.detailPane.appendChild(aiSection);
+
+        // Секция выбора резюме и черновика письма
+        const letterLengthSpan = el("span", {
+          className: "field-meta mono",
+          textContent: `${numberFormatter.format((active.cover_letter || "").length)} симв.`
+        });
+
+        const letterDirty = active.cover_letter !== active.cover_letter_default;
+        const letterStateSpan = el("span", {
+          className: "badge",
+          textContent: letterDirty ? "Изменено в сессии" : "Исходный черновик"
+        });
+
+        const restoreLetterBtn = el(
+          "button",
+          {
+            type: "button",
+            className: "btn btn-sm",
+            disabled: !letterDirty,
+            onClick: () => {
+              active.cover_letter = active.cover_letter_default;
+              persistState();
+              renderAll();
+              showToast("Восстановлен исходный черновик письма");
+            }
+          },
+          [ICONS.undo(), el("span", { textContent: "Вернуть исходный" })]
+        );
+
+        const resumeSelect = el(
+          "select",
+          {
+            id: "resume-variant-select",
+            name: "resume_variant",
+            className: "select-input",
+            onChange: (ev) => {
+              active.resume_variant = ev.target.value;
+              persistState();
+              renderResetButton();
+              showToast(`Выбрано резюме: ${active.resume_variant}`);
+            }
+          },
+          RESUME_VARIANTS.map((rv) => {
+            const opt = el("option", { value: rv, textContent: rv });
+            if (active.resume_variant === rv) opt.selected = true;
+            return opt;
+          })
+        );
+        resumeSelect.value = active.resume_variant || RESUME_VARIANTS[0];
+
+        const letterInput = el("textarea", {
+          id: "cover-letter-input",
+          name: "cover_letter",
+          className: "textarea-input letter-textarea",
+          autocomplete: "off",
+          placeholder: "Отредактируйте черновик сопроводительного письма перед ручным копированием…",
+          onInput: (ev) => {
+            active.cover_letter = ev.target.value;
+            letterLengthSpan.textContent = `${numberFormatter.format(active.cover_letter.length)} симв.`;
+            const isNowDirty = active.cover_letter !== active.cover_letter_default;
+            letterStateSpan.textContent = isNowDirty ? "Изменено в сессии" : "Исходный черновик";
+            restoreLetterBtn.disabled = !isNowDirty;
+            persistState();
+            renderResetButton();
+          }
+        });
+        letterInput.value = active.cover_letter || "";
+
+        const copyBtn = el(
+          "button",
+          {
+            type: "button",
+            className: "btn btn-primary",
+            onClick: (ev) => copyCoverLetter(active.cover_letter, ev.currentTarget)
+          },
+          [ICONS.copy(), el("span", { dataset: { copyLabel: "true" }, textContent: "Скопировать письмо" })]
+        );
+
+        const prepSection = el("section", { className: "detail-section" }, [
+          el("div", { className: "section-head" }, [
+            el("h3", { className: "section-title", textContent: "Резюме и черновик сопроводительного письма" }),
+            el("span", { className: "section-hint", textContent: "Режим ручной проверки · автоотправка отключена" })
+          ]),
+          el("div", { className: "form-grid" }, [
+            el("div", { className: "field-block" }, [
+              el("div", { className: "field-label-row" }, [
+                el("label", { className: "field-label", for: "resume-variant-select", textContent: "Вариант резюме" }),
+                active.recommended_resume
+                  ? el("span", {
+                      className: "field-meta",
+                      textContent: `Рекомендовано: ${active.recommended_resume}`
+                    })
+                  : null
+              ]),
+              resumeSelect
+            ]),
+            el("div", { className: "field-block" }, [
+              el("div", { className: "field-label-row" }, [
+                el("label", {
+                  className: "field-label",
+                  for: "cover-letter-input",
+                  textContent: "Черновик письма (редактируется прямо в браузере)"
+                }),
+                letterStateSpan
+              ]),
+              letterInput
+            ]),
+            el("div", { className: "letter-actions" }, [
+              el("div", { className: "letter-actions-left" }, [
+                copyBtn,
+                restoreLetterBtn,
+                el(
+                  "a",
+                  {
+                    className: "btn btn-sm",
+                    href: active.url,
+                    target: "_blank",
+                    rel: "noopener noreferrer"
+                  },
+                  [el("span", { textContent: "Демо-ссылка (example.org)" }), ICONS.external()]
+                )
+              ]),
+              letterLengthSpan
+            ])
+          ])
+        ]);
+        dom.detailPane.appendChild(prepSection);
+
+        // Секция заметок, истории и исходного экранированного текста
+        const notesArea = el("textarea", {
+          id: "vacancy-notes-input",
+          name: "notes",
+          className: "textarea-input",
+          rows: "3",
+          autocomplete: "off",
+          placeholder: "Короткие заметки по тестовому, вопросам на скрининг или контактам…",
+          onInput: (ev) => {
+            active.notes = ev.target.value;
+            persistState();
+            renderResetButton();
+          }
+        });
+        notesArea.value = active.notes || "";
+
+        const historyItems = active.history.map((h) =>
+          el("li", null, [
+            el("span", { className: "history-time mono", textContent: h.at }),
+            el("span", { textContent: "·" }),
+            el("span", { textContent: h.comment })
+          ])
+        );
+
+        const sourceDetails = el("details", { className: "source-details" }, [
+          el("summary", null, [
+            el("span", { textContent: "Исходный текст вакансии (недоверенные данные, экранированный вывод)" }),
+            ICONS.chevronDown()
+          ]),
+          el("div", { className: "source-details-body" }, [
+            el("div", { className: "field-meta", textContent: "Требования:" }),
+            el("pre", { className: "safe-pre", textContent: active.requirements_text || "Не заполнено" }),
+            el("div", { className: "field-meta", textContent: "Описание:" }),
+            el("pre", { className: "safe-pre", textContent: active.description_text || "Не заполнено" })
+          ])
+        ]);
+
+        dom.detailPane.appendChild(
+          el("section", { className: "detail-section" }, [
+            el("div", { className: "secondary-grid" }, [
+              el("div", { className: "field-block" }, [
+                el("label", { className: "field-label", for: "vacancy-notes-input", textContent: "Заметки по вакансии" }),
+                notesArea
+              ]),
+              el("div", { className: "history-box" }, [
+                el("h4", { className: "history-title", textContent: "Журнал статусов" }),
+                el("ul", { className: "history-list" }, historyItems)
+              ])
+            ]),
+            sourceDetails
+          ])
+        );
+      }
+
+      function renderAll() {
+        const counts = computeStatusCounts();
+        const filtered = getFilteredVacancies();
+        renderFunnelStrip(counts);
+        renderStatusTabs(counts);
+        renderFilterSummary(filtered.length);
+        renderResetButton();
+        renderVacancyList(filtered);
+        renderDetailPane(filtered);
+      }
+
+      // Инициализация значений контролов
+      dom.searchInput.value = state.search;
+      dom.minFitRange.value = String(state.minFit);
+      dom.minFitValue.textContent = `${state.minFit}%`;
+      dom.sortSelect.value = state.sortBy;
+
+      dom.searchInput.addEventListener("input", (ev) => {
+        state.search = ev.target.value;
+        persistState();
+        renderAll();
+      });
+
+      dom.minFitRange.addEventListener("input", (ev) => {
+        state.minFit = Number(ev.target.value) || 0;
+        dom.minFitValue.textContent = `${state.minFit}%`;
+        persistState();
+        renderAll();
+      });
+
+      dom.sortSelect.addEventListener("change", (ev) => {
+        state.sortBy = ev.target.value;
+        persistState();
+        renderAll();
+      });
+
+      dom.btnReset.addEventListener("click", () => {
+        const dirty = hasUserEdits();
+        if (dirty && !awaitingResetConfirm) {
+          awaitingResetConfirm = true;
+          renderResetButton();
+          if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+          resetConfirmTimer = setTimeout(() => {
+            awaitingResetConfirm = false;
+            renderResetButton();
+          }, 4000);
+          return;
+        }
+
+        awaitingResetConfirm = false;
+        if (resetConfirmTimer) clearTimeout(resetConfirmTimer);
+
+        state = {
+          vacancies: cloneData(INITIAL_VACANCIES),
+          selectedId: 101,
+          statusFilter: "all",
+          minFit: 0,
+          search: "",
+          sortBy: "fit_desc"
+        };
+
+        try {
+          window.sessionStorage.removeItem(STORAGE_KEY);
+        } catch (_err) {
+          // Игнорируем ограничения storage
+        }
+
+        dom.searchInput.value = "";
+        dom.minFitRange.value = "0";
+        dom.minFitValue.textContent = "0%";
+        dom.sortSelect.value = "fit_desc";
+
+        persistState();
+        renderAll();
+        showToast("Демо возвращено к исходным синтетическим данным");
+      });
+
+      renderAll();
+    })();
+  </script>
+</body>
+</html>
